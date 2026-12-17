@@ -79,7 +79,7 @@ It also records who made it and how they know, which map layers it refers to, wh
 
 ## What the fellowship adds
 
-The plan for the twelve-month fellowship with LAS Art Foundation is to turn this prototype into a public observatory for Berlin and Bulawayo. It will add Landsat and citizen air-quality sensor layers, each showing its resolution and the doubt of each reading. People will get tools to mark a blind spot and to teach the map a new category, such as a seasonal wetland, from a few examples. Review rules for each kind of knowledge will be agreed with the artists, ecologists and residents who contribute. The record format will reach version 1.0 with an open dataset of contributions, and a sound piece made from the observatory's own uncertainty will be presented in Berlin.
+The plan for the twelve-month fellowship with LAS Art Foundation is to turn this prototype into a public observatory for Berlin and Bulawayo. It will add Landsat and low-cost air-quality sensor layers, each showing its resolution and the doubt of each reading. In Bulawayo, Ngonidzashe Mpofu, an electronic engineering student at the National University of Science and Technology (NUST), will build and place the sensors and check the map on the ground. People will get tools to mark a blind spot and to teach the map a new category, such as a seasonal wetland, from a few examples. Review rules for each kind of knowledge will be agreed with the artists, ecologists and residents who contribute. The record format will reach version 1.0 with an open dataset of contributions, and a sound piece made from the observatory's own uncertainty will be presented in Berlin.
 
 ## Run it
 
