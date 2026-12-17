@@ -1,109 +1,89 @@
 # Blind Spot Observatory
 
-A satellite map of Berlin that shows where it is unsure, shows what its sensor cannot see, and learns a category the global maps leave out from ten examples.
+The 2021 WorldCover map shows tree cover in [Berlin](figs/allotments.png). A gardener sees a place to grow food. Can a public map keep both accounts and show who gets to question them?
 
-This is the first working piece of the Blind Spot Observatory, a project by Ebenezer Tarubinga proposed for the Mozilla Fellowship 2027–2028 with LAS Art Foundation. It runs on one Sentinel-2 scene of central Berlin from 26 June 2026 and uses open data only. Every number on this page was measured by the code in this repository. Where a result depends on which training examples were drawn, it is the mean and standard deviation over 10 random draws.
+[Watch the 28-second Berlin study](figs/berlin.mp4) · [Follow the 44 samples](figs/berlin.csv) · [Inspect the results](results/results.json)
 
-![True colour, the map from ten examples, model doubt and mixed-pixel doubt](figs/overview.png)
+At **6 seconds**, the model predicts an allotment. A high bell means the point also lies inside an OpenStreetMap allotment. At **18 seconds**, almost the same note sounds without the bell. The model predicts another garden with little disagreement, but the point lies outside the outlines. Which place would you visit first? What would you ask the gardener?
 
-## What it shows
+![A Berlin test block showing satellite imagery, red predictions, black allotment outlines and total uncertainty](figs/allotments.png)
 
-Berlin has 1,777 ha of allotment gardens (Kleingärten) inside this 21 by 16 km window: small fenced plots with fruit trees, vegetable beds and sheds. ESA WorldCover, a widely used 10 m global land-cover map, has no class for them. It records 90.5% of their area as tree cover, 5.8% as built-up land and 3.6% as grassland. Anyone who plans green space, heat or biodiversity from that map sees tree cover where people grow food.
+Look between the ponds north of the river in the [26 June 2026 scene](figs/allotments.png). The red patch has no matching outline. A gap in the outlines could mean a mapping omission, a change of use or a model error. A visit could tell those stories apart.
 
-The prototype makes three of a map's blind spots visible.
+This is a research prototype by Ebenezer Tarubinga, proposed for the Mozilla Fellowship with LAS Art Foundation. The map, listening study and example records run locally. The proposed community observatory requires work with participants.
 
-1. Two kinds of doubt for every pixel. Ten models each make their own map. Where they disagree, the map lacks examples or evidence: that is model doubt (blue in the figure above), and more examples reduce it. Where every model hesitates between the same few categories, the pixel looks like several things at once, such as a tree crown over a roof: that is mixed-pixel doubt (orange), and it reflects the pixel rather than a shortage of examples. In the full map, 21.9% of pixels have total doubt above 0.5 on a scale from 0 to 1. Mixed-pixel doubt (mean 0.214) is larger than model doubt (mean 0.081), so most of this map's doubt comes from pixels that look like several things, not from disagreement between the models.
+## Reading the score
 
-2. A new category from a few examples. Given 10 labelled pixels for each of six categories, WorldCover's five classes in this window plus allotment gardens, the map learns all six. It is scored only on held-out parts of the city it never saw.
+The scan samples every other 10 m cell from west to east in a held-out block chosen for its high share of mapped gardens. The route deliberately crosses a disagreement between sources. Each half-second note represents one prediction. Its pitch identifies the class. As the ten models disagree more, two pitches move further apart. Higher bars show the same change. Red marks an allotment prediction. The dark strip under the bars follows the bell.
 
-3. What the sensor cannot resolve. In WorldCover's own 10 m map of this window, 60% of the 11,983 tree patches are smaller than one 30 m pixel, the grid of the Landsat satellites. Redrawn on a 30 m grid, 1,483 ha of the 14,900 ha of tree cover (10%) disappears. A map should draw that loss as a gap, not as empty land.
+The audio is synthesised directly from [the map](src/listen.py). It contains no field recordings or testimony. Missing observations would leave a silent step. All 44 samples here have data. The CSV gives each onset, zero-based row and column, class, normalised disagreement and outline membership.
 
-![A held-out block: allotment gardens found from ten examples, the OpenStreetMap outlines, and total doubt](figs/allotments.png)
+## What the maps measure
 
-![Tree cover at 10 m, the same trees on a 30 m grid, and what is lost](figs/resolution-gap.png)
+In this Berlin window, 160,840 of 177,731 cells inside the reference outlines have a WorldCover tree label (90.5%). WorldCover describes land cover in 2021. The OpenStreetMap outlines describe land use in December 2026. The dates differ, and a tree and a garden can share a place. The classifier must choose one label. Its failures expose the cost of that choice.
 
-## Results
+![True colour, predicted classes, disagreement across ten models and uncertainty within each model](figs/overview.png)
 
-Allotment gardens, scored as F1 (0 to 1, higher is better) on the held-out blocks against OpenStreetMap outlines. Each cell is the mean and standard deviation over 10 random draws of the examples.
+Total uncertainty is the entropy of the average prediction. Average entropy within models measures how widely each spreads its probabilities. The difference measures disagreement across models. Each quantity is divided by the log of six, the number of classes. Neither the cause of uncertainty nor the correctness of a prediction can be inferred from these layers alone.
 
-| Examples per category | Examples only | With self-training | Gain from self-training | Draws where it helped |
+## Comparing predictions with OpenStreetMap
+
+Allotment F1 balances precision and recall against the mapped outlines. The table gives the mean and sample standard deviation for ten paired draws of labelled pixels on one fixed split. Each pair uses identical draws, unlabelled pools and bootstrap samples. The difference is one round of confidence-weighted self-training.
+
+| Pixels per class | Examples alone | Self-training | Paired gain | Draws improved |
 |---|---|---|---|---|
 | 5 | 0.314 ± 0.102 | 0.327 ± 0.137 | +0.013 ± 0.048 | 6 of 10 |
 | 10 | 0.359 ± 0.065 | 0.404 ± 0.079 | +0.046 ± 0.031 | 10 of 10 |
 | 25 | 0.406 ± 0.064 | 0.459 ± 0.086 | +0.053 ± 0.028 | 10 of 10 |
 
-The gains are paired: the same draw of examples with and without self-training. With 10 or more examples per category, self-training helped in every draw. With 5 it did not help reliably.
+![Allotment agreement across three training sizes](figs/examples-f1.png)
 
-Agreement with WorldCover on the five classes it shares (trees, grass, crops, built-up, water), on the same held-out blocks:
+The pictures and sound use the first self-trained draw at ten examples per class, 60 labelled pixels in total. Across 1,267,000 scored cells, the model predicted 39,451 garden cells inside the outlines and 147,003 outside. It missed 35,454 inside. Just 41,030 of the outside predictions (28%) exceeded 0.5 total uncertainty. Reviewing just the high-uncertainty locations would skip most of these mismatches.
 
-| Examples per category | Examples only | With self-training | Gain | Draws where it helped |
-|---|---|---|---|---|
-| 5 | 0.626 ± 0.055 | 0.657 ± 0.068 | +0.031 ± 0.022 | 9 of 10 |
-| 10 | 0.648 ± 0.049 | 0.684 ± 0.049 | +0.036 ± 0.016 | 10 of 10 |
-| 25 | 0.709 ± 0.038 | 0.742 ± 0.040 | +0.033 ± 0.008 | 10 of 10 |
+The [run file](results/results.json) also reports agreement on WorldCover’s five selected classes outside the outlines. The calculation excludes 1,630 test cells with no selected base label. These results measure agreement on one scene. Ten draws describe sensitivity to label selection. Another season or city could give different results.
 
-![Allotment F1 by number of examples, with and without self-training](figs/examples-f1.png)
+## What changes on a coarser grid
 
-The full numbers for every run are in `results/results.json`.
+![WorldCover tree cells before and after aggregation with reclassified cells highlighted in orange](figs/resolution-gap.png)
 
-## How it works
+The simulation gives each 3 by 3 group the most frequent WorldCover class. The lower code wins ties. Of 11,983 connected tree patches, 60% are smaller in area than one 30 m cell. About 1,483 hectares of cells originally labelled trees change class. That is the gross area reclassified away from trees. Other cells gain the tree label. The source is WorldCover throughout.
 
-Data. One Sentinel-2 Level-2A scene (`S2C_33UUU_20260626_0_L2A`) read from Element 84's Earth Search catalogue, cropped to 13.25–13.55° E, 52.44–52.58° N and resampled to a 10 m grid of 1,602 by 2,070 pixels. Cloud, cloud shadow, cirrus, saturated and empty pixels are masked with the scene's own classification layer. Labels come from ESA WorldCover 2021 for trees, grass, crops, built-up land and water, and from the 684 OpenStreetMap polygons tagged `landuse=allotments` for allotment gardens, which take precedence over WorldCover where they overlap.
+## How the model works
 
-Features. The ten Sentinel-2 bands, three indices (vegetation, water and built-up), and the local mean and spread of four of them over neighbourhoods of about 50 m and 130 m, so the models can see texture such as the grid of small plots.
+The Sentinel-2 L2A scene `S2C_33UUU_20260626_0_L2A` covers central Berlin on 26 June 2026. The window spans 13.25–13.55° E and 52.44–52.58° N, resampled to 1,602 by 2,070 cells. The scene classification masks cloud, shadow, cirrus, saturation and empty cells. The [reference data](reference/) supply the garden class, which takes precedence over WorldCover trees, grass, crops, built land and water.
 
-Models. An ensemble of ten logistic regression models. Each is trained on a bootstrap resample of the k labelled pixels per category. With self-training, each model then labels 20,000 unlabelled pixels, keeps the more confident half, and is trained again with those pixels added, each weighted by 0.3 times the model's confidence in it. This follows the confidence weighting of CW-BASS (IJCNN 2025).
+Ten logistic regressions use spectral bands, vegetation, water and built-up indices, and neighbourhood statistics. Each model resamples the labelled pool. It scores 20,000 training cells and, for self-training, adds predictions above its median confidence, weighted by 0.3 times confidence. This tests a simple idea from [CW-BASS](https://github.com/psychofict/CW-BASS). The deep segmentation architectures of CW-BASS and [FARCLUSS](https://github.com/psychofict/FARCLUSS) remain separate research.
 
-Doubt. Total doubt is the entropy of the ensemble's averaged prediction. Mixed-pixel doubt is the average entropy of each model's own prediction. Model doubt is the difference between the two, which measures how much the models disagree. All three are divided by the entropy of six equally likely categories, so they run from 0 to 1.
+The split alternates 1.6 km blocks. Labelled and scored cells are buffered ten pixels inside their blocks. The unlabelled pool uses the full training blocks. Neighbourhood features can share context near boundaries, and a garden may span blocks. The test cannot establish transfer to independent sites.
 
-Evaluation. The scene is cut into 1.6 km blocks in a checkerboard. Labelled examples and unlabelled pixels come only from one colour; scores come only from the other. Labelled examples and scored pixels both stay at least 100 m inside their blocks, so they are at least 200 m apart, more than the combined 120 m reach of the texture features.
+## A contribution is a decision
 
-## Contribution records
+The [record examples](record/examples.json) are fictional. They show how a contributor could describe a measurement, interpretation, local account or speculation. The [schema](record/contribution-0.1.schema.json) records the basis, source layers, review and withdrawal. It is a draft format. It does not enforce publication choices.
 
-A map that admits doubt needs a way for people to add what they know. `record/contribution-0.1.schema.json` is the first draft of the record format. Each contribution states what kind of knowledge it is:
+The proposed Berlin pilot would let gardeners choose the question, restrict locations and keep a disputed interpretation beside the original. A contributor would decide what may be published and under what licence. Withdrawal from the live service cannot recall downloaded copies.
 
-- measurement: read from an instrument or counted
-- interpretation: a reading of data or imagery
-- local knowledge: known from living or working in the place
-- speculation: a question or a possibility
+In Bulawayo, a proposed second test would start with a question chosen by residents and interested local students. No organisation, equipment deployment or exhibition is committed.
 
-It also records who made it and how they know, which map layers it refers to, who reviewed it, its licence, and whether the contributor has withdrawn it. A withdrawn record leaves every map view. `record/examples.json` holds three invented examples that show the format. They are not real people or claims.
+## Reproduce the study
 
-## Limits of this first test
+Use Python 3.12 and FFmpeg with H.264 and AAC for the video. The included December 2026 allotment extract fixes the reference boundaries. Fetching the imagery requires internet access.
 
-- One scene, one date, one city. Bulawayo and other seasons come next.
-- The labels are imperfect. OpenStreetMap allotment outlines include paths, sheds and club houses, and WorldCover 2021 is itself a model's output, five years older than the scene. Agreement with WorldCover is agreement, not accuracy.
-- The 30 m map is simulated by a majority vote over 3 by 3 blocks of WorldCover, not read from Landsat.
-- The models are deliberately simple, so the doubt layers are easy to read and the whole run works on a laptop. The fellowship moves to the deep few-label segmentation methods of FARCLUSS and CW-BASS.
-- The map overcalls allotment gardens. In the draw shown in the figures (F1 0.30, below the mean of 0.40), it marks about 2.5 times as many held-out pixels as the outlines contain, and 92% of the extra pixels are tree cover in WorldCover: parks and woods. Only 28% of those wrong pixels have doubt above 0.5, so the doubt layers miss most of the confident mistakes. People who know the place catch those, which is what the contribution records are for.
-
-## What the fellowship adds
-
-The plan for the twelve-month fellowship with LAS Art Foundation is to turn this prototype into a public observatory for Berlin and Bulawayo. It will add Landsat and low-cost air-quality sensor layers, each showing its resolution and the doubt of each reading. In Bulawayo, Ngonidzashe Mpofu, an electronic engineering student at the National University of Science and Technology (NUST), will build and place the sensors and check the map on the ground. People will get tools to mark a blind spot and to teach the map a new category, such as a seasonal wetland, from a few examples. Review rules for each kind of knowledge will be agreed with the artists, ecologists and residents who contribute. The record format will reach version 1.0 with an open dataset of contributions, and a sound piece made from the observatory's own uncertainty will be presented in Berlin.
-
-## Run it
-
-Python 3.12. The data folder takes about 150 MB.
-
-```
-pip install -r requirements.txt
+```sh
+python -m pip install -r requirements.txt
 mkdir -p data out figs
 python src/fetch.py data
 python src/observe.py data out
 python src/figures.py data out figs
+python src/listen.py data out figs
+python -m unittest discover -s tests
 ```
 
-`fetch.py` downloads the scene, WorldCover and the OpenStreetMap outlines. `observe.py` runs the 60 scored runs and the full map and writes `out/results.json` and `out/maps.npz`; it took 4 minutes on a desktop PC, and a second run gave identical results. `figures.py` draws the four figures.
+The model script creates 60 scored runs and one full map in `out/`. To compare with later boundaries, use `python src/fetch.py data-new --refresh` and a separate output directory. A failed refresh stops before writing a new dataset.
 
-## Related work
+## Attribution
 
-- FARCLUSS (Neural Networks): training that keeps the pixels a model is unsure about and rebalances rare classes. https://github.com/psychofict/FARCLUSS
-- CW-BASS (IJCNN 2025): confidence-weighted, boundary-aware learning from few labels. https://github.com/psychofict/CW-BASS
+The [Apache 2.0 licence](LICENSE) covers the code. The figures, scan and tables use the following sources.
 
-## Data and licences
+Contains modified Copernicus Sentinel data (2026), obtained through Element 84 Earth Search. ESA WorldCover 2021 v200 © ESA WorldCover project 2021 contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-- Contains modified Copernicus Sentinel data [2026], read through Element 84's Earth Search.
-- ESA WorldCover 2021 v200, © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. Licensed under CC BY 4.0.
-- Allotment garden outlines © OpenStreetMap contributors, available under the Open Database Licence.
-
-The code is released under the Apache License 2.0 (see `LICENSE`). The figures are derived from the data above and carry the same attributions.
+Allotment outlines © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [the extract and selection rules](reference/README.md).

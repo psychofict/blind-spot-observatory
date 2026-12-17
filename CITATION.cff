@@ -4,7 +4,7 @@ title: "Blind Spot Observatory: maps that show their own doubt"
 abstract: >-
   A prototype land-cover map of Berlin from one Sentinel-2 scene that shows two
   kinds of doubt for every pixel, measures what a 30 m grid loses, and learns a
-  new category (allotment gardens) from ten examples, with a draft record format
+  new category (allotment gardens) from ten examples per class, with a draft record format
   for contributions of measurement, interpretation, local knowledge and speculation.
 authors:
   - family-names: Tarubinga

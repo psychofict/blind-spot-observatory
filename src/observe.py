@@ -1,6 +1,5 @@
-"""Blind Spot Observatory, prototype 0.1: a few-label land-cover map of central Berlin that keeps
-its doubt, splits that doubt into two kinds, learns a category global maps lack (allotment
-gardens) from a handful of examples, and measures what a coarser sensor cannot see.
+"""Berlin study of agreement with allotment outlines and uncertainty on a 10 m grid.
+The 30 m comparison is a spatial aggregation experiment.
 
 Data: one Sentinel-2 L2A scene (26 Jun 2026), ESA WorldCover 2021 for the base-class examples,
 OpenStreetMap landuse=allotments for the new category's examples and its check.
@@ -12,7 +11,8 @@ from sklearn.preprocessing import StandardScaler
 from rasterio import features
 from rasterio.transform import Affine
 from pyproj import Transformer
-from shapely.geometry import Polygon, shape
+from shapely.geometry import Polygon
+from diagnostics import base_agreement, cover_inside, held_out
 
 D, OUT = sys.argv[1], sys.argv[2]
 meta = json.load(open(f"{D}/meta.json"))
@@ -57,7 +57,7 @@ for k, (code, _) in enumerate(WC.items()):
     label[(wc == code) & ~allot] = k
 label[allot] = len(WC)
 
-# spatial split: 1.6 km blocks in a checkerboard, so test pixels never sit beside training pixels
+# spatial split: 1.6 km blocks in a checkerboard, buffer labelled and scored pixels, but not the unlabelled pool
 blk = 160
 by, bx = np.mgrid[0:H, 0:W]; train_blk = (((by // blk) + (bx // blk)) % 2 == 0)
 erode = ndi.binary_erosion(train_blk, iterations=10) | ndi.binary_erosion(~train_blk, iterations=10)  # 100 m buffer
@@ -106,11 +106,11 @@ for k in (5, 10, 25):
             mean, *_ = predict(sc, models, test)
             pred = mean.argmax(1); A = len(names) - 1
             F, IoU = f1(pred == A, truth_all == A)
-            acc_base = float((pred[truth_all < A] == truth_all[truth_all < A]).mean())
+            acc_base = base_agreement(pred, truth_all, A)
             results["runs"].append({"k": k, "self_train": st, "seed": seed, "allot_f1": float(F), "allot_iou": float(IoU), "base_acc": acc_base})
         r = [x for x in results["runs"] if x["k"] == k and x["self_train"] == st]
-        print(f"k={k:2d} self_train={st!s:5}  allotment F1 {np.mean([x['allot_f1'] for x in r]):.3f} ± {np.std([x['allot_f1'] for x in r]):.3f}"
-              f"  IoU {np.mean([x['allot_iou'] for x in r]):.3f}  base-class acc {np.mean([x['base_acc'] for x in r]):.3f} ± {np.std([x['base_acc'] for x in r]):.3f}", flush=True)
+        print(f"k={k:2d} self_train={st!s:5}  allotment F1 {np.mean([x['allot_f1'] for x in r]):.3f} ± {np.std([x['allot_f1'] for x in r], ddof=1):.3f}"
+              f"  IoU {np.mean([x['allot_iou'] for x in r]):.3f}  base-class acc {np.mean([x['base_acc'] for x in r]):.3f} ± {np.std([x['base_acc'] for x in r], ddof=1):.3f}", flush=True)
 
 # the full map shown in the figures: k=10, self-training, seed 0
 rng = np.random.default_rng(10_000)
@@ -123,7 +123,14 @@ mean = np.concatenate(mean); cls = mean.argmax(1).reshape(H, W)
 total, alea, epi = [np.concatenate(v).reshape(H, W) for v in (total, alea, epi)]
 cls[~valid] = -1
 
-# what a 30 m sensor (Landsat's grid) loses: tree patches smaller than one 30 m pixel
+results["osm_as_of"] = osm.get("osm3s", {}).get("timestamp_osm_base")
+results["cover_in_allotments"] = cover_inside(wc, allot)
+results["excluded_unknown_base_labels"] = int((truth_all < 0).sum())
+results["illustrated_run"] = {"k": 10, "self_train": True, "seed": 0,
+    **held_out(cls.ravel()[test] == len(WC), truth_all == len(WC),
+               total.ravel()[test], wc.ravel()[test])}
+
+# Simulate a coarser classification grid. Ties favour the lowest index.
 trees10 = cls == 0
 lab10, n10 = ndi.label(trees10)
 sizes = ndi.sum(trees10, lab10, range(1, n10 + 1))
@@ -152,8 +159,8 @@ results["resolution_gap_worldcover"] = {
     "tree_area_ha": float(t_wc.sum() * 0.01), "tree_area_ha_lost_at_30m_majority": float(lost_wc.sum() * 0.01),
     "share_tree_area_lost": float(lost_wc.sum() / max(t_wc[:H3, :W3].sum(), 1)),
 }
-results["doubt"] = {"mean_total": float(total[valid].mean()), "mean_mixed_pixel": float(alea[valid].mean()),
-                    "mean_model_doubt": float(epi[valid].mean()),
+results["doubt"] = {"mean_total": float(total[valid].mean()), "mean_within_model_entropy": float(alea[valid].mean()),
+                    "mean_disagreement": float(epi[valid].mean()),
                     "share_of_pixels_total_doubt_over_0_5": float((total[valid] > 0.5).mean())}
 results["classes"] = names
 results["examples_used_for_map"] = {names[c]: int((lab_f[picks] == c).sum()) for c in range(len(names))}

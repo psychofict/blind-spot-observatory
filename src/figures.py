@@ -46,10 +46,10 @@ ax[0, 1].imshow(clsm, cmap=cmap, vmin=-0.5, vmax=len(names) - 0.5, interpolation
 off(ax[0, 1], "Map taught from 10 examples per category")
 ax[0, 1].legend(handles=[Patch(color=cols[n], label=n) for n in names], loc="lower right", fontsize=9, frameon=True, framealpha=0.92, edgecolor="#cccccc")
 im = ax[1, 0].imshow(np.ma.masked_where(~valid, epi), cmap=blue, vmin=0, vmax=0.3)
-off(ax[1, 0], "Model doubt: the ten models disagree")
+off(ax[1, 0], "Disagreement between models")
 fig.colorbar(im, ax=ax[1, 0], fraction=0.035, pad=0.01, label="disagreement between 10 models")
 im = ax[1, 1].imshow(np.ma.masked_where(~valid, alea), cmap=orange, vmin=0, vmax=0.8)
-off(ax[1, 1], "Mixed-pixel doubt: the pixel looks like several things")
+off(ax[1, 1], "Uncertainty within each model")
 fig.colorbar(im, ax=ax[1, 1], fraction=0.035, pad=0.01, label="spread within each model")
 for a in ax.flat: scalebar(a, 100)
 fig.tight_layout(); fig.savefig(f"{F}/overview.png", facecolor="white"); plt.close(fig)
@@ -68,7 +68,7 @@ ax[0].imshow(rgb(win)); off(ax[0], "Held-out area, true colour")
 ax[1].imshow(np.ma.masked_where(cls[win] < 0, cls[win]), cmap=cmap, vmin=-0.5, vmax=len(names) - 0.5, interpolation="nearest")
 ax[1].imshow(np.ma.masked_where(~edge, edge), cmap=ListedColormap([INK]), interpolation="nearest")
 off(ax[1], "Allotment gardens (red) vs OpenStreetMap (outline)")
-im = ax[2].imshow(total[win], cmap=blue, vmin=0, vmax=0.9); off(ax[2], "Total doubt")
+im = ax[2].imshow(np.ma.masked_where(~valid[win], total[win]), cmap=blue, vmin=0, vmax=0.9); off(ax[2], "Total uncertainty")
 fig.colorbar(im, ax=ax[2], fraction=0.045, pad=0.01, label="normalised entropy")
 for a in ax: scalebar(a, 50, label="500 m")
 fig.tight_layout(); fig.savefig(f"{F}/allotments.png", facecolor="white"); plt.close(fig)
@@ -82,12 +82,12 @@ cy, cx = H // 2, W // 2; z = (slice(cy - 150, cy + 150), slice(cx - 200, cx + 20
 g = r["resolution_gap_worldcover"]
 fig, ax = plt.subplots(1, 3, figsize=(15, 4.6), dpi=110)
 ax[0].imshow(np.where(t[z], 1, 0), cmap=ListedColormap(["#f4f4f4", "#008a17"]), interpolation="nearest"); off(ax[0], "Trees in ESA WorldCover at 10 m")
-ax[1].imshow(np.where(t30[z], 1, 0), cmap=ListedColormap(["#f4f4f4", "#008a17"]), interpolation="nearest"); off(ax[1], "The same trees on a 30 m grid")
+ax[1].imshow(np.where(t30[z], 1, 0), cmap=ListedColormap(["#f4f4f4", "#008a17"]), interpolation="nearest"); off(ax[1], "Simulated 30 m grid")
 ax[2].imshow(np.where(lost[z], 2, np.where(t30[z], 1, 0)), cmap=ListedColormap(["#f4f4f4", "#9fd8a8", "#f47230"]), interpolation="nearest")
-off(ax[2], "Lost at 30 m (orange)")
+off(ax[2], "Tree cells reclassified in orange")
 for a in ax: scalebar(a, 50, label="500 m")
-fig.suptitle(f"{g['share_patches_under_one_30m_pixel']:.0%} of tree patches in central Berlin are smaller than one 30 m pixel; "
-             f"{g['tree_area_ha_lost_at_30m_majority']:,.0f} ha ({g['share_tree_area_lost']:.0%}) of tree cover disappears",
+fig.suptitle(f"{g['share_patches_under_one_30m_pixel']:.0%} of mapped tree patches are smaller than a 30 m cell. "
+             f"{g['tree_area_ha_lost_at_30m_majority']:,.0f} ha ({g['share_tree_area_lost']:.0%}) of original tree cells change class",
              x=0.01, ha="left", fontsize=12, color=INK)
 fig.tight_layout(); fig.savefig(f"{F}/resolution-gap.png", facecolor="white"); plt.close(fig)
 
@@ -96,7 +96,7 @@ ks = [5, 10, 25]
 fig, ax = plt.subplots(figsize=(7.5, 4.4), dpi=110)
 for st, c, lab, dx in [(False, "#257de0", "Examples only", 0.97), (True, "#f47230", "With confidence-weighted self-training", 1.03)]:
     mu = [np.mean([x["allot_f1"] for x in r["runs"] if x["k"] == k and x["self_train"] == st]) for k in ks]
-    sd = [np.std([x["allot_f1"] for x in r["runs"] if x["k"] == k and x["self_train"] == st]) for k in ks]
+    sd = [np.std([x["allot_f1"] for x in r["runs"] if x["k"] == k and x["self_train"] == st], ddof=1) for k in ks]
     ax.errorbar([k * dx for k in ks], mu, yerr=sd, color=c, lw=2, marker="o", ms=8, capsize=0, elinewidth=1.2, label=lab,
                 markeredgecolor="white", markeredgewidth=2)
     ax.text(27.2, mu[-1], f"{mu[-1]:.2f}", va="center", fontsize=10, color=INK)
@@ -105,6 +105,6 @@ ax.set_xlabel("examples of each category"); ax.set_ylabel("F1, allotment gardens
 ax.set_ylim(0, 0.6); ax.grid(axis="y", color="#eeeeee"); ax.set_axisbelow(True)
 for s in ("top", "right"): ax.spines[s].set_visible(False)
 ax.legend(loc="lower right", frameon=False, fontsize=10)
-ax.set_title("Mean of 10 random draws; bars show one standard deviation", loc="left", fontsize=10, color=INK2)
+ax.set_title("Mean of 10 draws with one sample standard deviation", loc="left", fontsize=10, color=INK2)
 fig.tight_layout(); fig.savefig(f"{F}/examples-f1.png", facecolor="white"); plt.close(fig)
 print("figures written")
