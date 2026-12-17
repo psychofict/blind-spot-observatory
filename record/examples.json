@@ -1,0 +1,89 @@
+{
+ "note": "Invented examples that show the format. No real person or claim is recorded here.",
+ "records": [
+  {
+   "id": "ex-1",
+   "created": "2026-12-17T09:00:00Z",
+   "contributor": {
+    "name": "example gardener",
+    "standing": "has kept a plot here for twenty years"
+   },
+   "place": {
+    "type": "Point",
+    "coordinates": [
+     13.4652,
+     52.4895
+    ]
+   },
+   "kind": "local_knowledge",
+   "claim": "These are allotment gardens, not woodland: fruit trees over small plots and sheds.",
+   "category": "allotment gardens",
+   "basis": "years of use",
+   "layers": [
+    "sentinel-2/2026-06-26"
+   ],
+   "review": {
+    "status": "pending"
+   },
+   "licence": "CC-BY-4.0",
+   "withdrawn": false,
+   "used_by": []
+  },
+  {
+   "id": "ex-2",
+   "created": "2026-12-17T09:05:00Z",
+   "contributor": {
+    "name": "example ecologist",
+    "standing": "street-tree survey volunteer"
+   },
+   "place": {
+    "type": "Point",
+    "coordinates": [
+     13.4105,
+     52.5251
+    ]
+   },
+   "kind": "measurement",
+   "claim": "Fourteen street trees on this block; the 30 m map shows none.",
+   "category": "trees",
+   "basis": "counted on foot on 2026-06-30",
+   "layers": [
+    "worldcover/2021",
+    "grid-30m"
+   ],
+   "review": {
+    "status": "accepted",
+    "by": "checked against the 10 m tree layer",
+    "note": "the trees appear at 10 m and vanish at 30 m"
+   },
+   "licence": "CC-BY-4.0",
+   "withdrawn": false,
+   "used_by": [
+    "view-resolution-gap"
+   ]
+  },
+  {
+   "id": "ex-3",
+   "created": "2026-12-17T09:10:00Z",
+   "contributor": {
+    "name": "example artist"
+   },
+   "place": {
+    "type": "Point",
+    "coordinates": [
+     13.401,
+     52.473
+    ]
+   },
+   "kind": "speculation",
+   "claim": "What would the airfield's grassland look like as a map of the birds that use it?",
+   "basis": "a question for the observatory",
+   "review": {
+    "status": "pending"
+   },
+   "licence": "CC-BY-4.0",
+   "withdrawn": false,
+   "used_by": []
+  }
+ ]
+}

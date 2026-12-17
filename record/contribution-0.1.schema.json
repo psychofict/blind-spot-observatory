@@ -1,0 +1,112 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/psychofict/blind-spot-observatory/main/record/contribution-0.1.schema.json",
+ "title": "Contribution record 0.1",
+ "description": "One thing a person adds to the observatory: what they claim about a place, what kind of knowledge it is, how they know it, who reviewed it, and whether they have withdrawn it.",
+ "type": "object",
+ "required": [
+  "id",
+  "created",
+  "contributor",
+  "place",
+  "kind",
+  "claim",
+  "basis",
+  "review",
+  "licence",
+  "withdrawn"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "created": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "contributor": {
+   "type": "object",
+   "required": [
+    "name"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "a name or a pseudonym the contributor chooses"
+    },
+    "standing": {
+     "type": "string",
+     "description": "why this person can speak about the place, in their words: resident, ecologist, gardener, artist"
+    }
+   }
+  },
+  "place": {
+   "type": "object",
+   "description": "a GeoJSON geometry in WGS 84"
+  },
+  "kind": {
+   "enum": [
+    "measurement",
+    "interpretation",
+    "local_knowledge",
+    "speculation"
+   ],
+   "description": "measurement: read from an instrument or counted; interpretation: a reading of data or imagery; local_knowledge: known from living or working in the place; speculation: a question or a possibility"
+  },
+  "claim": {
+   "type": "string"
+  },
+  "category": {
+   "type": "string",
+   "description": "optional: the map category the claim is about, existing or new"
+  },
+  "basis": {
+   "type": "string",
+   "description": "how the contributor knows: the instrument, the image, the years of use"
+  },
+  "layers": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "optional: the map layers the claim refers to, such as sentinel-2/2026-06-26"
+  },
+  "review": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "pending",
+      "accepted",
+      "disputed"
+     ]
+    },
+    "by": {
+     "type": "string",
+     "description": "a reviewer suited to the kind: a measurement is checked against data, local knowledge by people who hold it"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "licence": {
+   "type": "string",
+   "description": "the licence the contributor grants, such as CC-BY-4.0"
+  },
+  "withdrawn": {
+   "type": "boolean",
+   "description": "true once the contributor withdraws it; a withdrawn record leaves every map view"
+  },
+  "used_by": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "the map views that drew on this record, filled in by the observatory"
+  }
+ }
+}
