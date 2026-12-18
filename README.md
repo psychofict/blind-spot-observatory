@@ -2,15 +2,15 @@
 
 A satellite map can show tree cover where a gardener grows food. Both accounts can be right.
 
-[**Watch One Note Stops** · 24 seconds, with sound](https://github.com/psychofict/blind-spot-observatory/raw/refs/heads/main/study/One-Note-Stops.mp4) &nbsp; · &nbsp; [Explore the Berlin map](figs/allotments.png) &nbsp; · &nbsp; [Inspect the results](results/results.json)
+[**Download One Note Stops** · MP4, 6.1 MB, 24 seconds with sound](https://github.com/psychofict/blind-spot-observatory/raw/refs/heads/main/study/One-Note-Stops.mp4) &nbsp; · &nbsp; [Explore the Berlin map](figs/allotments.png) &nbsp; · &nbsp; [Inspect the results](results/results.json)
 
-[![A fictional gardener reports food growing under trees. Two separate lines represent tree cover and a shared account of cultivation.](study/One-Note-Stops.jpg)](study/One-Note-Stops.mp4)
+[![A fictional gardener reports food growing under trees. Two separate lines represent tree cover and a shared account of cultivation.](study/One-Note-Stops.jpg)](https://github.com/psychofict/blind-spot-observatory/raw/refs/heads/main/study/One-Note-Stops.mp4)
 
 **At 14 seconds, one note stops. What changed in the garden?**
 
 When the gardener withdraws the report at 14 seconds, the high note stops and the low note for tree cover continues. We know what changed on the map. Whether anyone stopped growing food remains an open question.
 
-[Listening test and transcript](study/Listening-test.md) · [Film file](study/One-Note-Stops.mp4)
+[Listening test and transcript](study/Listening-test.md)
 
 ## Try the withdrawal
 

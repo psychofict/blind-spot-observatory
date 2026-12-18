@@ -1,6 +1,6 @@
 # One note stops
 
-This is a proposed pilot. The [24-second study](One-Note-Stops.mp4) uses a fictional site, simulated map and two synthesised tones. The animation and audio were generated with AI assistance. No participant responses have been collected as part of this illustration.
+This is a proposed pilot. The [24-second study](https://github.com/psychofict/blind-spot-observatory/raw/refs/heads/main/study/One-Note-Stops.mp4) uses a fictional site, simulated map and two synthesised tones. The animation and audio were generated with AI assistance. No participant responses have been collected as part of this illustration.
 
 ## Question
 
