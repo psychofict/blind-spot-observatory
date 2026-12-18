@@ -102,7 +102,7 @@ The local replay suppresses pending, disputed and withdrawn reports. It does not
 
 The proposal for the Mozilla Fellowship with LAS Art Foundation starts with a question for a Berlin allotment group. Could a dated local account change which site they would check first? The group could choose a better question, appoint reviewers and decide which observations may be shared.
 
-The [proposed listening test](study/Listening-test.md) compares the same 24-second film with and without audio. If sound increases the share of viewers who infer cultivation stopped, the cue needs revision. A second test in Bulawayo would depend on local interest and agreement.
+The [proposed listening test](study/Listening-test.md) compares the same 24-second film with and without audio. If sound increases the share of viewers who infer cultivation stopped, the cue needs revision. For a second test in Bulawayo, Ngonidzashe Mpofu's team at the National University of Science and Technology will build ground sensors for sites residents choose.
 
 ## Reproduce the Berlin analysis
 
