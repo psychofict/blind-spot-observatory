@@ -1,22 +1,38 @@
 # Blind Spot Observatory
 
-The 2021 WorldCover map shows tree cover in [Berlin](figs/allotments.png). A gardener sees a place to grow food. Can a public map keep both accounts and show who gets to question them?
+**A satellite map can show tree cover where a gardener grows food. Both accounts can be right.**
 
-[Watch the 28-second Berlin study](figs/berlin.mp4) · [Follow the 44 samples](figs/berlin.csv) · [Inspect the results](results/results.json)
+The [Berlin prototype](src/observe.py) uses a 2026 image and still forces a choice. An OpenStreetMap allotment takes priority over the land cover underneath it. The proposed observatory would keep both layers visible. Who decides what a public map can show?
+
+[Explore the Berlin figure](figs/allotments.png) · [Play the 24-second listening study](study/One-Note-Stops.mp4) · [Inspect all 60 scored runs](results/results.json)
+
+## Start with the two ponds
+
+![Berlin study area. The satellite image, predicted allotments in red with mapped boundaries in black, and total uncertainty in blue.](figs/allotments.png)
+
+In the middle panel, find the red patch inside the black outline between the two ponds on the left. Compare it with the larger red patch to its right. Both are predictions. The black lines come from OpenStreetMap. Darker blue means more total uncertainty. Which site would you check first? What would you ask a gardener?
+
+The panels cannot establish whether anyone grew food at either site.
+
+## One note stops
+
+A low note represents tree cover. A higher note represents a shared account of cultivation. At 14 seconds the gardener withdraws the account. The higher note stops and the low one continues. What changed in the garden?
+
+[Watch the study with sound](study/One-Note-Stops.mp4) or [read the proposed test](study/Listening-test.md). The scene, garden and account are fictional. This AI-assisted illustration uses synthesised tones. It contains no field data, participant testimony or test results.
+
+## A second study with real Berlin data
+
+[Watch the 28-second map scan](figs/berlin.mp4) · [Follow its 44 samples](figs/berlin.csv)
 
 At **6 seconds**, the model predicts an allotment. A high bell means the point also lies inside an OpenStreetMap allotment. At **18 seconds**, almost the same note sounds without the bell. The model predicts another garden with little disagreement, but the point lies outside the outlines. Which place would you visit first? What would you ask the gardener?
-
-![A Berlin test block showing satellite imagery, red predictions, black allotment outlines and total uncertainty](figs/allotments.png)
-
-Look between the ponds north of the river in the [26 June 2026 scene](figs/allotments.png). The red patch has no matching outline. A gap in the outlines could mean a mapping omission, a change of use or a model error. A visit could tell those stories apart.
-
-This is a research prototype by Ebenezer Tarubinga, proposed for the Mozilla Fellowship with LAS Art Foundation. The map, listening study and example records run locally. The proposed community observatory requires work with participants.
-
-## Reading the score
 
 The scan samples every other 10 m cell from west to east in a held-out block chosen for its high share of mapped gardens. The route deliberately crosses a disagreement between sources. Each half-second note represents one prediction. Its pitch identifies the class. As the ten models disagree more, two pitches move further apart. Higher bars show the same change. Red marks an allotment prediction. The dark strip under the bars follows the bell.
 
 The audio is synthesised directly from [the map](src/listen.py). It contains no field recordings or testimony. Missing observations would leave a silent step. All 44 samples here have data. The CSV gives each onset, zero-based row and column, class, normalised disagreement and outline membership.
+
+## What runs today
+
+Ebenezer Tarubinga’s working prototype uses one Sentinel-2 scene of central Berlin from 26 June 2026, ESA WorldCover 2021 and OpenStreetMap. With ten labelled pixels for each of six classes, self-training improved mean allotment F1 from 0.359 to 0.404 in ten paired draws. Each draw improved. The test measures agreement with held-out mapped outlines. Cultivation requires a separate local check.
 
 ## What the maps measure
 
@@ -38,9 +54,19 @@ Allotment F1 balances precision and recall against the mapped outlines. The tabl
 
 ![Allotment agreement across three training sizes](figs/examples-f1.png)
 
-The pictures and sound use the first self-trained draw at ten examples per class, 60 labelled pixels in total. Across 1,267,000 scored cells, the model predicted 39,451 garden cells inside the outlines and 147,003 outside. It missed 35,454 inside. Just 41,030 of the outside predictions (28%) exceeded 0.5 total uncertainty. Reviewing just the high-uncertainty locations would skip most of these mismatches.
+The pictures and Berlin scan use the first self-trained draw at ten examples per class, 60 labelled pixels in total. This draw scored 0.302 F1. Across 1,267,000 scored cells, the model predicted 39,451 garden cells inside the outlines and 147,003 outside. It missed 35,454 inside. Just 41,030 of the outside predictions (28%) exceeded 0.5 total uncertainty. Reviewing just the high-uncertainty locations would skip most of these mismatches.
 
 The [run file](results/results.json) also reports agreement on WorldCover’s five selected classes outside the outlines. The calculation excludes 1,630 test cells with no selected base label. These results measure agreement on one scene. Ten draws describe sensitivity to label selection. Another season or city could give different results.
+
+### WorldCover agreement outside the outlines
+
+Each entry reports the mean and sample standard deviation across the same ten draws.
+
+| Pixels per class | Examples alone | Self-training | Paired gain | Draws improved |
+|---|---|---|---|---|
+| 5 | 0.627 ± 0.055 | 0.658 ± 0.068 | +0.031 ± 0.022 | 9 of 10 |
+| 10 | 0.649 ± 0.049 | 0.685 ± 0.049 | +0.036 ± 0.016 | 10 of 10 |
+| 25 | 0.710 ± 0.038 | 0.743 ± 0.040 | +0.033 ± 0.008 | 10 of 10 |
 
 ## What changes on a coarser grid
 
@@ -58,15 +84,17 @@ The split alternates 1.6 km blocks. Labelled and scored cells are buffered ten p
 
 ## A contribution is a decision
 
-The [record examples](record/examples.json) are fictional. They show how a contributor could describe a measurement, interpretation, local account or speculation. The [schema](record/contribution-0.1.schema.json) records the basis, source layers, review and withdrawal. It is a draft format. It does not enforce publication choices.
+The [record examples](record/examples.json) are fictional. They show how a contributor could describe a measurement, interpretation, local account or speculation. The proposed live interface would remove withdrawn reports from the map and score. Open licences already granted would still cover downloaded copies. The [schema](record/contribution-0.1.schema.json) records the basis, source layers, review and withdrawal. It is a draft format. It does not enforce publication choices.
 
-The proposed Berlin pilot would let gardeners choose the question, restrict locations and keep a disputed interpretation beside the original. A contributor would decide what may be published and under what licence. Withdrawal from the live service cannot recall downloaded copies.
+## Proposed fellowship work
 
-In Bulawayo, a proposed second test would start with a question chosen by residents and interested local students. No organisation, equipment deployment or exhibition is committed.
+The proposal for the Mozilla Fellowship with LAS Art Foundation starts with a question for a Berlin allotment group. Could a dated local account change which site they would check first? The group could choose a better question, appoint reviewers and decide which observations may be shared.
+
+The proposed 2027 pilot would show cover and use separately. A contributor could set distinct permissions for public location, sound and model training. The [listening test](study/Listening-test.md) would compare the same captioned film with and without audio. A possible second test in Bulawayo would depend on local interest and agreement. A public performance in Berlin is a proposal.
 
 ## Reproduce the study
 
-Use Python 3.12 and FFmpeg with H.264 and AAC for the video. The included December 2026 allotment extract fixes the reference boundaries. Fetching the imagery requires internet access.
+Use Python 3.12 and FFmpeg with H.264 and AAC for the Berlin scan. One Note Stops is a separate, pre-rendered illustration. The included December 2026 allotment extract fixes the reference boundaries. Fetching the imagery requires internet access.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -82,7 +110,7 @@ The model script creates 60 scored runs and one full map in `out/`. To compare w
 
 ## Attribution
 
-The [Apache 2.0 licence](LICENSE) covers the code. The figures, scan and tables use the following sources.
+The [Apache 2.0 licence](LICENSE) covers the code. The Berlin figures, scan and tables use the following sources.
 
 Contains modified Copernicus Sentinel data (2026), obtained through Element 84 Earth Search. ESA WorldCover 2021 v200 © ESA WorldCover project 2021 contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
