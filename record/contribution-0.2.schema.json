@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/psychofict/blind-spot-observatory/main/record/contribution-0.2.schema.json",
+  "title": "Contribution record 0.2",
+  "description": "One thing a person adds to the observatory: what they claim about a place, what kind of knowledge it is, how they know it, who reviewed it, and whether they have withdrawn it.",
+  "type": "object",
+  "required": [
+    "id",
+    "created",
+    "contributor",
+    "kind",
+    "claim",
+    "basis",
+    "review",
+    "licence",
+    "withdrawn",
+    "permissions"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contributor": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "a name or a pseudonym the contributor chooses"
+        },
+        "standing": {
+          "type": "string",
+          "description": "why this person can speak about the place, in their words: resident, ecologist, gardener, artist"
+        }
+      }
+    },
+    "place": {
+      "type": "object",
+      "description": "Optional private geometry. Omit when unavailable or when the contributor declines to give a location."
+    },
+    "kind": {
+      "enum": [
+        "measurement",
+        "interpretation",
+        "local_knowledge",
+        "speculation"
+      ],
+      "description": "measurement: read from an instrument or counted; interpretation: a reading of data or imagery; local_knowledge: known from living or working in the place; speculation: a question or a possibility"
+    },
+    "claim": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "description": "Category proposed by the contributor. Required for display on the map."
+    },
+    "basis": {
+      "type": "string",
+      "description": "how the contributor knows: the instrument, the image, the years of use"
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "optional: the map layers the claim refers to, such as sentinel-2/2026-06-26"
+    },
+    "review": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "disputed"
+          ]
+        },
+        "by": {
+          "type": "string",
+          "description": "a reviewer suited to the kind: a measurement is checked against data, local knowledge by people who hold it"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "licence": {
+      "type": "string",
+      "description": "Terms for use of the contribution, distinct from the code licence. A record may have no public licence."
+    },
+    "withdrawn": {
+      "type": "boolean",
+      "description": "Exclude this report from future views, live cues and future training selections."
+    },
+    "used_by": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "the map views that drew on this record, filled in by the observatory"
+    },
+    "permissions": {
+      "type": "object",
+      "description": "Separate choices for a reviewed contribution. Withdrawal takes precedence over every choice.",
+      "additionalProperties": false,
+      "required": [
+        "map",
+        "location",
+        "sound",
+        "training"
+      ],
+      "properties": {
+        "map": {
+          "type": "boolean",
+          "description": "Display the use category on the map."
+        },
+        "location": {
+          "type": "boolean",
+          "description": "Show the supplied location alongside a public map category."
+        },
+        "sound": {
+          "type": "boolean",
+          "description": "Include a cue in the live score."
+        },
+        "training": {
+          "type": "boolean",
+          "description": "Include in the next training selection."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "map": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "category"
+        ]
+      }
+    }
+  ]
+}

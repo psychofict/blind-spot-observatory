@@ -2,15 +2,14 @@ cff-version: 1.2.0
 message: "If you use this code or its results, please cite it as below."
 title: "Blind Spot Observatory: maps that show their own doubt"
 abstract: >-
-  A prototype land-cover map of Berlin from one Sentinel-2 scene that shows two
-  kinds of doubt for every pixel, measures what a 30 m grid loses, and learns a
-  new category (allotment gardens) from ten examples per class, with a draft record format
-  for contributions of measurement, interpretation, local knowledge and speculation.
+  A Berlin satellite mapping study, the short film One Note Stops and a
+  reproducible example of how withdrawing a report changes a map and its
+  musical score. The film and contribution records use fictional examples.
 authors:
   - family-names: Tarubinga
     given-names: Ebenezer
-version: 0.1.0
-date-released: 2026-12-17
+version: 0.2.0
+date-released: 2026-12-18
 license: Apache-2.0
 repository-code: "https://github.com/psychofict/blind-spot-observatory"
 keywords:
